@@ -1,0 +1,27 @@
+services:
+  whatsapp-api:
+    container_name: !reset null
+    ports: !reset []
+    env_file: !override
+      - ./pq-dev/.env
+    volumes:
+      - ./pq-dev/config.yaml:/app/config.yaml:ro
+
+  redis:
+    container_name: !reset null
+
+  pq-proxy:
+    build: ./pq-dev
+    environment:
+      PQ_UPSTREAM: whatsapp-api:${PORT:-3000}
+      NO_PROXY: whatsapp-api
+    ports:
+      - "127.0.0.1:9444:443"
+    volumes:
+      - ./pq-dev/Caddyfile:/etc/caddy/Caddyfile:ro
+      - pq-ca:/data
+    depends_on:
+      - whatsapp-api
+
+volumes:
+  pq-ca:

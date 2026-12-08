@@ -4,3 +4,7 @@ config.yaml
 *.log
 .env
 .DS_Store
+
+# Local post-quantum development settings
+/pq-dev/.env
+/pq-dev/config.yaml
