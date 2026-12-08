@@ -7,9 +7,7 @@ services:
       - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
     volumes:
       - ./src:/app/src
-      - ./package.json:/app/package.json:ro
       - ./config.yaml:/app/config.yaml:ro
-      - node_modules:/app/node_modules
     env_file:
       - .env
     depends_on:
@@ -27,7 +25,9 @@ services:
       start_period: 30s
 
   redis:
-    image: redis:7-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.redis
     container_name: whatsapp-redis
     restart: unless-stopped
     volumes:
@@ -42,5 +42,4 @@ services:
         max-file: "3"
 
 volumes:
-  node_modules:
   redis_data:
