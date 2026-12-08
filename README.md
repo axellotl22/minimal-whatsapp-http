@@ -133,3 +133,27 @@ docker exec whatsapp-redis redis-cli FLUSHALL
 ## License
 
 This project is free to use for anyone. No warranty is provided.
+
+## Local post-quantum TLS
+
+Use a separate test checkout and Docker Compose 2.24.4 or newer. Copy
+`.env.example` to `pq-dev/.env` and `config.example.yaml` to
+`pq-dev/config.yaml`. Use dedicated test credentials and test webhook
+destinations. Starting the API still connects Baileys to WhatsApp.
+
+```sh
+docker compose --env-file pq-dev/.env -p whatsapp-pq-dev \
+  -f docker-compose.yml -f compose.pq-dev.yml up -d
+docker compose --env-file pq-dev/.env -p whatsapp-pq-dev \
+  -f docker-compose.yml -f compose.pq-dev.yml cp \
+  pq-proxy:/data/caddy/pki/authorities/local/root.crt /tmp/whatsapp-pq-root.crt
+openssl s_client -connect 127.0.0.1:9444 -servername localhost \
+  -verify_hostname localhost -CAfile /tmp/whatsapp-pq-root.crt \
+  -verify_return_error -tls1_3 -groups X25519MLKEM768 -brief </dev/null
+```
+
+The development proxy requires TLS 1.3 and the hybrid key exchange
+`X25519MLKEM768`. The client must support this group, for example OpenSSL
+3.5 or newer. Caddy uses a local CA with conventional certificate signatures.
+The proxy listens on loopback and forwards HTTP over the Compose network.
+Baileys, Redis and outbound webhook connections use their existing protocols.
